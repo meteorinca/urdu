@@ -14,15 +14,38 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Procedural SVG filters for realistic crumpled parchment paper -->
+  <svg class="svg-filters" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="crumpleFilter" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence id="crumpleNoise" type="fractalNoise" baseFrequency="0.018 0.022" numOctaves="5" seed="14" result="noise" />
+        <feDiffuseLighting in="noise" lighting-color="#fff8e8" surfaceScale="5.5" diffuseConstant="1.15" result="diffLight">
+          <feDistantLight azimuth="48" elevation="52" />
+        </feDiffuseLighting>
+        <feTurbulence id="grainNoise" type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="7" result="grain" />
+        <feColorMatrix in="grain" type="saturate" values="0" result="grayGrain" />
+        <feBlend in="diffLight" in2="grayGrain" mode="multiply" result="combined" />
+      </filter>
+    </defs>
+  </svg>
+
   <main class="app">
     <section class="card hero">
-      <h1>Urdu Font Writer</h1>
-      <p>Type in Urdu using your keyboard (phonetic layout) or click/tap the on-screen Urdu keyboard.</p>
+      <div class="hero-row">
+        <div>
+          <h1>Urdu Font Writer</h1>
+          <p id="heroSubtitle">Type in Urdu using your keyboard (phonetic layout) or click/tap the on-screen Urdu keyboard.</p>
+        </div>
+        <button type="button" id="khutToggle" class="khut-mode-btn" aria-pressed="false" title="Switch to Khut (letter writing) mode with crumpled paper and quill">
+          <span class="khut-btn-urdu">خط</span>
+          <span class="khut-btn-label">Khut Mode</span>
+        </button>
+      </div>
     </section>
 
-    <section class="card">
+    <section class="card editor-card">
       <div class="section-header">
-        <label for="textInput">Your text</label>
+        <label for="textInput" id="editorLabel">Your text</label>
         <div class="mode-controls" dir="ltr">
           <label class="font-picker" for="fontSelect">
             <span class="font-picker-label">Style</span>
@@ -77,7 +100,52 @@
         </div>
       </div>
 
-      <textarea id="textInput" placeholder="یہاں اردو میں لکھیں..." spellcheck="false">السلام علیکم</textarea>
+      <!-- Khut (Letter Mode) toolbar -->
+      <div id="khutToolbar" class="khut-toolbar" dir="ltr" aria-label="Letter writing controls">
+        <div class="khut-tool-group">
+          <span class="khut-tool-label">Ink</span>
+          <div class="ink-swatches" role="radiogroup" aria-label="Ink color">
+            <button type="button" class="ink-swatch active" data-ink="sepia" title="Antique Sepia Ink" aria-label="Antique Sepia Ink" aria-checked="true"></button>
+            <button type="button" class="ink-swatch" data-ink="charcoal" title="Charcoal Black Ink" aria-label="Charcoal Black Ink" aria-checked="false"></button>
+            <button type="button" class="ink-swatch" data-ink="indigo" title="Royal Indigo Ink" aria-label="Royal Indigo Ink" aria-checked="false"></button>
+            <button type="button" class="ink-swatch" data-ink="crimson" title="Crimson Seal Ink" aria-label="Crimson Seal Ink" aria-checked="false"></button>
+          </div>
+        </div>
+        <div class="khut-tool-group">
+          <span class="khut-tool-label">Paper</span>
+          <button type="button" id="paperStyleBtn" class="khut-mini-btn" title="Cycle paper crumple texture">Crumpled</button>
+          <button type="button" id="recrumpleBtn" class="khut-mini-btn" title="Generate a fresh crumpled crease pattern">Re-crumple</button>
+        </div>
+        <div class="khut-tool-group">
+          <button type="button" id="saveLetterBtn" class="khut-mini-btn khut-save-btn" title="Download your Khut letter as a PNG image">Save PNG</button>
+        </div>
+      </div>
+
+      <div id="writingStage" class="writing-stage" data-paper="crumpled">
+        <div class="paper-surface" aria-hidden="true">
+          <div class="paper-crumple-layer"></div>
+          <div class="paper-creases"></div>
+          <div class="paper-folds"></div>
+          <div class="paper-vignette"></div>
+        </div>
+
+        <div class="khut-header-ornament" aria-hidden="true">
+          <span class="ornament-line"></span>
+          <span class="ornament-title">خَط</span>
+          <span class="ornament-line"></span>
+        </div>
+
+        <div id="khutEditorWrap" class="khut-editor-wrap">
+          <textarea id="textInput" placeholder="یہاں اردو میں لکھیں..." spellcheck="false">السلام علیکم</textarea>
+          <div id="caretMirror" class="caret-mirror" aria-hidden="true"></div>
+          <div id="inkPulse" class="ink-pulse" aria-hidden="true"></div>
+          <img id="khutQuill" class="khut-quill" src="quill.png" alt="" aria-hidden="true" draggable="false" />
+        </div>
+
+        <div class="khut-wax-seal" aria-hidden="true" title="Khut Seal">
+          <span>خط</span>
+        </div>
+      </div>
 
       <div class="controls">
         <button type="button" id="copyBtn">Copy text</button>
@@ -93,7 +161,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card preview-card">
       <label>Live preview</label>
       <div id="preview" class="preview">السلام علیکم</div>
     </section>
